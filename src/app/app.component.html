@@ -1,0 +1,41 @@
+<section class="container">
+  <div class="sidebar">
+    @for (
+      store of storesResource.value();
+      let index = $index;
+      track store.idStore
+    ) {
+      <div
+        #store
+        class="store"
+        [class.active]="selectedStore()?.idStore === store.idStore"
+        (click)="changeLocation(store, undefined, index)"
+      >
+        <h3>{{ store.Store }}</h3>
+        <p>Latitude: {{ store.Latitude }}</p>
+        <p>Longitude: {{ store.Longitude }}</p>
+      </div>
+    }
+  </div>
+
+  <google-map
+    class="map"
+    [options]="mapOptions"
+    [center]="center"
+    [zoom]="zoom"
+  >
+    @for (store of storesResource.value(); track store.idStore) {
+      <map-advanced-marker
+        #marker="mapAdvancedMarker"
+        [position]="{
+          lat: store.Latitude,
+          lng: store.Longitude,
+        }"
+        [options]="markerOptions"
+        (mapClick)="changeLocation(store, marker)"
+        [content]="getMarkerContent(store)"
+      />
+    }
+    <map-info-window></map-info-window>
+  </google-map>
+</section>
